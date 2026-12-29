@@ -1,6 +1,7 @@
 package ir.hamsakhteman.pro
 
 import android.content.Intent
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -29,6 +30,7 @@ private val Teal = Color(0xFF16A6A1)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        installCrashReporter(applicationContext)
         val db = BuildingDb(this)
         setContent {
             var dark by remember { mutableStateOf(false) }
@@ -221,3 +223,66 @@ private fun AddUnitDialog(onDismiss: () -> Unit, onSave: (String, String, String
     )
 }
 private fun money(value: Long): String = "%,d".format(value)
+
+private fun installCrashReporter(context: Context) {
+    val previous = Thread.getDefaultUncaughtExceptionHandler()
+    Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+        try {
+            val report = buildString {
+                appendLine("هم‌ساختمان Pro - گزارش خطا")
+                appendLine("Android SDK: ${android.os.Build.VERSION.SDK_INT}")
+                appendLine("Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
+                appendLine("Thread: ${thread.name}")
+                appendLine()
+                append(error.stackTraceToString())
+            }
+            context.openFileOutput("last_crash.txt", Context.MODE_PRIVATE).use { it.write(report.toByteArray(Charsets.UTF_8)) }
+            val intent = Intent(context, CrashReportActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            }
+            context.startActivity(intent)
+            android.os.SystemClock.sleep(700)
+        } catch (_: Throwable) { }
+        previous?.uncaughtException(thread, error)
+    }
+}
+
+class CrashReportActivity : android.app.Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val report = runCatching { openFileInput("last_crash.txt").bufferedReader().use { it.readText() } }
+            .getOrElse { "گزارش خطا ذخیره نشد." }
+        val root = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(32, 48, 32, 32)
+            setBackgroundColor(android.graphics.Color.WHITE)
+        }
+        root.addView(android.widget.TextView(this).apply {
+            text = "برنامه هنگام اجرا با خطا روبه‌رو شد"
+            textSize = 20f
+            setTextColor(android.graphics.Color.BLACK)
+        })
+        root.addView(android.widget.TextView(this).apply {
+            text = "برای پیدا کردن علت بسته‌شدن، گزارش زیر را ارسال کنید."
+            textSize = 15f
+            setTextColor(android.graphics.Color.DKGRAY)
+            setPadding(0, 20, 0, 20)
+        })
+        root.addView(android.widget.ScrollView(this).apply {
+            addView(android.widget.TextView(this@CrashReportActivity).apply {
+                text = report
+                textSize = 12f
+                setTextColor(android.graphics.Color.BLACK)
+                setTextIsSelectable(true)
+            })
+        }, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(android.widget.Button(this).apply {
+            text = "اشتراک‌گذاری گزارش خطا"
+            setOnClickListener {
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
+                startActivity(Intent.createChooser(send, "ارسال گزارش خطا"))
+            }
+        })
+        setContentView(root)
+    }
+}
