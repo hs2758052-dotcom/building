@@ -1,13 +1,23 @@
+# هم‌ساختمان Pro
+اپلیکیشن اندرویدی مدیریت ساختمان برای مدیر ساختمان، با رابط فارسی و ذخیره‌سازی محلی.
 
-# Building Management App (BuildingManager)
+## نسخه فعلی
+1.0.0 — پایه اولیه پروژه
 
-This is a production-ready Android application for managing building units, expenses, and bills.
+## پیاده‌سازی‌شده
+- داشبورد خلاصه ساختمان
+- ثبت و مشاهده حداکثر ۹ واحد
+- ذخیره اطلاعات در SQLite روی دستگاه
+- مشاهده جزئیات و حذف واحد
+- آماده‌سازی پیامک در برنامه پیام‌رسان گوشی؛ ارسال نهایی با تأیید مدیر
+- حالت روشن و تاریک
 
-## Features
-- **Management:** Track units, residents, and their debts.
-- **Finance:** Add expenses, separate per-unit shares, and manage bills (water, electricity, gas).
-- **SMS Integration:** Automatically send dues notifications via SMS.
-- **Jalali Date Support:** Native support for the Persian calendar.
+## در دست توسعه
+- امور مالی کامل، قبض‌ها و گزارش‌ها
+- اتصال واقعی به پنل پیامکی (نیازمند تعیین سرویس‌دهنده و قرارداد API)
+- رمز عبور و اثر انگشت
+- پشتیبان‌گیری و بازیابی
+- خروجی PDF و Excel
 
 ## Build
-This project is set up to build automatically using GitHub Actions.
+GitHub Actions با هر Push به شاخه main، APK آزمایشی را می‌سازد و به‌عنوان Artifact نگه می‌دارد.
