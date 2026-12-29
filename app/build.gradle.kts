@@ -4,7 +4,7 @@ plugins {
 }
 android {
     namespace = "ir.hamsakhteman.pro"
-    compileSdk = 37
+    compileSdk = 36
     defaultConfig {
         applicationId = "ir.hamsakhteman.pro"
         minSdk = 26
