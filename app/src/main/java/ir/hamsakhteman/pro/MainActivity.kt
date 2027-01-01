@@ -83,7 +83,7 @@ private fun BuildingApp(db: BuildingDb, dark: Boolean, onDark: (Boolean) -> Unit
                         SummaryCard("تعداد واحدها", units.size.toString(), Modifier.weight(1f))
                         SummaryCard("جمع شارژ ماهانه", money(units.sumOf { it.monthlyCharge }), Modifier.weight(1f))
                     }
-                    val finance = remember(units) { db.financialSummary() }
+                    val finance = db.financialSummary()
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         SummaryCard("بدهی ثبت‌شده", money(finance.outstanding), Modifier.weight(1f))
